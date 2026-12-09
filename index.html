@@ -220,6 +220,38 @@
                     </table>
                 </div>
             </div>
+
+            <!-- NUEVO: CRECIMIENTO Y EVOLUCIÓN DE SERVICIOS POR AÑO -->
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800">Crecimiento y Evolución de Servicios por Año</h3>
+                        <p class="text-xs text-slate-500">Visualiza el comportamiento mensual de cada servicio para identificar tendencias de crecimiento.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label class="cursor-pointer bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center justify-center space-x-2 transition">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>Seleccionar Archivo</span>
+                            <input type="file" id="anual-file-input" accept=".xlsx, .xls" class="hidden" onchange="handleAnualFileUpload(event)">
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <label for="anual-default-year" class="text-xs text-slate-500" title="Se usa solo si el archivo no trae columna Año">Año del archivo:</label>
+                            <input type="number" id="anual-default-year" min="2000" max="2100" class="text-sm p-2 border border-gray-300 rounded-lg w-24 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="filter-anual-year" class="text-xs text-slate-500">Año:</label>
+                            <select id="filter-anual-year" class="text-sm p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="TODOS">TODOS</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative w-full h-80">
+                    <canvas id="chartServiciosAnual"></canvas>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/90" id="empty-chartServiciosAnual"><i data-lucide="bar-chart-2" class="w-10 h-10 text-gray-300 mb-2"></i><p class="text-sm text-gray-400">Sube un archivo para ver los datos</p></div>
+                </div>
+                <div id="anual-resumen" class="hidden mt-4 bg-blue-50 text-slate-700 text-sm rounded-lg p-4 border border-blue-100"></div>
+            </div>
         </section>
 
         <!-- SECCIÓN 2: INVENTARIO COMPLETO Y ROTACIÓN -->
@@ -1733,6 +1765,252 @@
             };
         })();
     </script>
+
+<!-- Crecimiento y Evolución de Servicios por Año (módulo independiente; no toca la lógica DAS2) -->
+<script>
+    var rawServiciosAnualData = []; // { year:Number, mes:Number, servicio:String, monto:Number }
+    var chartServiciosAnual = null;
+
+    (function () {
+        // Misma paleta que el gráfico de evolución de ventas (aquel está en otro scope, se replica aquí)
+        const PALETTE = ['#D34A68', '#2563EB', '#059669', '#D97706', '#7C3AED',
+                         '#0891B2', '#DB2777', '#65A30D', '#475569', '#EA580C'];
+        const colorSerie = i => PALETTE[i] || `hsl(${(i * 47) % 360} 60% 45%)`;
+        const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        const MESES_FULL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
+                            'septiembre', 'octubre', 'noviembre', 'diciembre'];
+        const money = n => '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        // DECISIÓN DE DISEÑO: si el archivo NO trae columna "Año" (caso de "megamont enero a octubre.xls"),
+        // se asigna el año indicado en #anual-default-year, cuyo valor por defecto es el año en curso.
+        const defaultYearEl = document.getElementById('anual-default-year');
+        defaultYearEl.value = new Date().getFullYear();
+
+        const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+
+        function parseMonto(v) {
+            if (typeof v === 'number') return isFinite(v) ? v : 0;
+            if (v == null) return 0;
+            let s = String(v).replace(/[^0-9.,-]/g, '');
+            if (!s) return 0;
+            if (s.includes(',') && s.includes('.')) {
+                s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+            } else if (s.includes(',')) {
+                s = /,\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
+            }
+            const n = parseFloat(s);
+            return isNaN(n) ? 0 : n;
+        }
+
+        function parseMes(v) {
+            if (v == null || v === '') return NaN;
+            if (typeof v === 'number') return (v >= 1 && v <= 12) ? Math.round(v) : NaN;
+            const s = norm(v);
+            if (/^\d+$/.test(s)) { const n = parseInt(s, 10); return (n >= 1 && n <= 12) ? n : NaN; }
+            const i = MESES_FULL.findIndex(m => m === s || m.slice(0, 3) === s.slice(0, 3));
+            return i >= 0 ? i + 1 : NaN;
+        }
+
+        function findKey(keys, names) {
+            return keys.find(k => names.includes(norm(k)));
+        }
+
+        function reset() {
+            rawServiciosAnualData = [];
+            if (chartServiciosAnual) { chartServiciosAnual.destroy(); chartServiciosAnual = null; }
+            const sel = document.getElementById('filter-anual-year');
+            sel.innerHTML = '<option value="TODOS">TODOS</option>';
+            document.getElementById('anual-resumen').classList.add('hidden');
+            window.setEmptyState('chartServiciosAnual', false);
+        }
+
+        window.handleAnualFileUpload = function (event) {
+            const input = event.target;
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+                    if (!rows.length) {
+                        alert('El archivo está vacío.');
+                        reset();
+                        return;
+                    }
+                    const keys = Object.keys(rows[0]);
+                    const kMes = findKey(keys, ['mes', 'month']);
+                    const kServ = findKey(keys, ['servicio', 'servicios', 'service']);
+                    const kTotal = findKey(keys, ['total', 'monto', 'valor']);
+                    const kYear = findKey(keys, ['ano', 'año', 'year', 'anio']);
+                    if (!kMes || !kServ || !kTotal) {
+                        alert('Formato no reconocido. El archivo debe tener, al menos, las columnas: Mes, Servicio y Total (opcionalmente Año).');
+                        reset();
+                        return;
+                    }
+                    const defYear = parseInt(defaultYearEl.value, 10) || new Date().getFullYear();
+                    const data = [];
+                    rows.forEach(r => {
+                        const mes = parseMes(r[kMes]);
+                        const servicio = String(r[kServ] == null ? '' : r[kServ]).trim();
+                        if (isNaN(mes) || !servicio) return;
+                        // Celdas de total vacías se tratan como 0 y se omiten
+                        if (r[kTotal] === '' || r[kTotal] == null) return;
+                        const year = kYear ? (parseInt(r[kYear], 10) || defYear) : defYear;
+                        data.push({ year, mes, servicio, monto: parseMonto(r[kTotal]) });
+                    });
+                    if (!data.length) {
+                        alert('No se encontraron datos válidos (Mes, Servicio y Total) en el archivo.');
+                        reset();
+                        return;
+                    }
+                    rawServiciosAnualData = data;
+                    const years = [...new Set(data.map(d => d.year))].sort((a, b) => a - b);
+                    const sel = document.getElementById('filter-anual-year');
+                    sel.innerHTML = '<option value="TODOS">TODOS</option>' +
+                        years.map(y => `<option value="${y}">${y}</option>`).join('');
+                    sel.value = 'TODOS';
+                    renderServiciosAnualChart();
+                } catch (err) {
+                    console.error('Carga anual:', err);
+                    alert('No se pudo leer el archivo. Verifica que sea un Excel válido (.xlsx o .xls) con las columnas Mes, Servicio y Total.');
+                    reset();
+                } finally {
+                    input.value = ''; // permite volver a subir el mismo archivo
+                }
+            };
+            reader.onerror = () => alert('Error al leer el archivo.');
+            reader.readAsArrayBuffer(file);
+        };
+
+        window.renderServiciosAnualChart = function () {
+            const canvas = document.getElementById('chartServiciosAnual');
+            const resumen = document.getElementById('anual-resumen');
+            if (chartServiciosAnual) { chartServiciosAnual.destroy(); chartServiciosAnual = null; }
+
+            const ySel = document.getElementById('filter-anual-year').value;
+            const data = rawServiciosAnualData.filter(d => ySel === 'TODOS' || d.year === Number(ySel));
+            if (!data.length) {
+                window.setEmptyState('chartServiciosAnual', false);
+                resumen.classList.add('hidden');
+                return;
+            }
+
+            // Agrupar por servicio y mes (con "TODOS" se acumulan los años en cada mes)
+            const porServ = {};
+            const totalMes = new Array(12).fill(0);
+            data.forEach(d => {
+                if (!porServ[d.servicio]) porServ[d.servicio] = new Array(12).fill(0);
+                porServ[d.servicio][d.mes - 1] += d.monto;
+                totalMes[d.mes - 1] += d.monto;
+            });
+            const servicios = Object.keys(porServ)
+                .filter(s => porServ[s].some(v => v !== 0))
+                .sort((a, b) => porServ[b].reduce((x, y) => x + y, 0) - porServ[a].reduce((x, y) => x + y, 0));
+            const totalGeneral = totalMes.reduce((a, b) => a + b, 0);
+            if (!servicios.length || totalGeneral <= 0) {
+                window.setEmptyState('chartServiciosAnual', false);
+                resumen.classList.add('hidden');
+                return;
+            }
+
+            // Solo meses con datos, para no dibujar meses vacíos
+            const mesesConDatos = [];
+            for (let m = 0; m < 12; m++) {
+                if (servicios.some(s => porServ[s][m] !== 0)) mesesConDatos.push(m);
+            }
+            const labels = mesesConDatos.map(m => MESES[m]);
+
+            const datasets = servicios.map((s, i) => ({
+                type: 'bar',
+                label: s,
+                data: mesesConDatos.map(m => porServ[s][m]),
+                backgroundColor: colorSerie(i),
+                borderRadius: 3,
+                order: 2
+            }));
+            datasets.push({
+                type: 'line',
+                label: 'Total facturado (tendencia)',
+                data: mesesConDatos.map(m => totalMes[m]),
+                borderColor: '#0F172A',
+                backgroundColor: '#0F172A',
+                borderDash: [6, 4],
+                borderWidth: 2,
+                pointRadius: 3,
+                tension: 0.25,
+                fill: false,
+                order: 1
+            });
+
+            window.setEmptyState('chartServiciosAnual', true);
+            chartServiciosAnual = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } }, // clic oculta/muestra (default)
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const v = ctx.parsed.y || 0;
+                                    const tot = totalMes[mesesConDatos[ctx.dataIndex]] || 0;
+                                    if (ctx.dataset.type === 'line') return `${ctx.dataset.label}: ${money(v)}`;
+                                    const pct = tot > 0 ? (v / tot * 100).toFixed(1) : '0.0';
+                                    return `${ctx.dataset.label}: ${money(v)} (${pct}% del mes)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, title: { display: true, text: 'Mes' } },
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Monto acumulado ($)' },
+                            ticks: { callback: v => '$' + Number(v).toLocaleString('en-US') }
+                        }
+                    }
+                }
+            });
+
+            // Resumen ejecutivo: crecimiento del último mes con datos vs. el anterior
+            let html = '';
+            if (mesesConDatos.length >= 2) {
+                const mU = mesesConDatos[mesesConDatos.length - 1];
+                const mP = mesesConDatos[mesesConDatos.length - 2];
+                let best = null;
+                servicios.forEach(s => {
+                    const prev = porServ[s][mP], cur = porServ[s][mU];
+                    if (prev > 0) {
+                        const g = (cur - prev) / prev * 100;
+                        if (!best || g > best.g) best = { s, g };
+                    }
+                });
+                if (best) {
+                    html = `El servicio con mayor crecimiento en el periodo fue <strong>${best.s}</strong> con ` +
+                        `${best.g >= 0 ? 'un incremento' : 'una variación'} del <strong>${best.g.toFixed(1)}%</strong> ` +
+                        `en ${MESES[mU]} respecto a ${MESES[mP]}. `;
+                    if (best.g < 0) html += '(Ningún servicio creció en el último mes.) ';
+                }
+                const tP = totalMes[mP], tU = totalMes[mU];
+                if (tP > 0) {
+                    const gt = (tU - tP) / tP * 100;
+                    html += `El total facturado de ${MESES[mU]} ${gt >= 0 ? 'subió' : 'bajó'} ${Math.abs(gt).toFixed(1)}% frente a ${MESES[mP]}. `;
+                }
+            }
+            const lider = servicios[0];
+            html += `El servicio líder en facturación es <strong>${lider}</strong>. ` +
+                `El total facturado acumulado es de <strong>${money(totalGeneral)}</strong>.`;
+            resumen.innerHTML = html;
+            resumen.classList.remove('hidden');
+        };
+
+        document.getElementById('filter-anual-year').addEventListener('change', window.renderServiciosAnualChart);
+    })();
+</script>
 
 <script>lucide.createIcons();</script>
 </body>
