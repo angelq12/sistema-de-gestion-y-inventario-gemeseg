@@ -1016,13 +1016,19 @@
                 });
             }
 
-                      // 4. Evolución mensual global (Agosto → Septiembre → Octubre)
+            // 4. Evolución mensual global
             //    Suma los totales de todos los clientes por mes.
-            //    Usa dataSinFiltroMes (base) para mostrar siempre los 3 meses, sin importar el filtro de Mes.
-            const mesesEvo = ['Agosto', 'Septiembre', 'Octubre'];
+            //    - Mes específico en #filter-ventas-mes -> solo ese mes.
+            //    - "TODOS" -> todos los meses presentes en los datos, en orden cronológico.
+            //    Respeta los demás filtros (técnico, estado, búsqueda) igual que el resto del módulo.
+            const mesSel = vEl('filter-ventas-mes').value;
+            const filasEvo = mesSel === 'TODOS' ? base : base.filter(d => d.mes === mesSel);
+            const mesesEvo = [...new Map(filasEvo.map(d => [d.mes, d.mesNum]))]
+                .sort((x, y) => x[1] - y[1])
+                .map(m => m[0]);
             const totalesMes = {};
             mesesEvo.forEach(m => { totalesMes[m] = { factura: 0, costo: 0, utilidad: 0 }; });
-            base.forEach(d => {
+            filasEvo.forEach(d => {
                 const t = totalesMes[d.mes];
                 if (!t) return;
                 t.factura += d.factura || 0;
