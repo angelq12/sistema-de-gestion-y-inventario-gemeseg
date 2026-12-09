@@ -856,15 +856,19 @@
                         <canvas id="chartVentasTecnico"></canvas>
                     </div>
                 </div>
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 min-w-0">
                     <h2 class="text-base font-bold text-slate-800 mb-4">Evolución Mensual</h2>
-                    <div class="relative w-full h-64 sm:h-72 flex items-center justify-center">
-                        <div id="empty-ventas-evolucion"
-                            class="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-10"><i
-                                data-lucide="bar-chart-2" class="w-10 h-10 text-gray-300 mb-2"></i>
-                            <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                    <!-- Contenedor con scroll horizontal: se ensancha solo cuando hay más de 4 meses -->
+                    <div id="wrap-ventas-evolucion" class="w-full overflow-x-auto overflow-y-hidden">
+                        <div id="inner-ventas-evolucion" class="relative h-64 sm:h-72 flex items-center justify-center"
+                            style="min-width:100%">
+                            <div id="empty-ventas-evolucion"
+                                class="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-10"><i
+                                    data-lucide="bar-chart-2" class="w-10 h-10 text-gray-300 mb-2"></i>
+                                <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                            </div>
+                            <canvas id="chartVentasEvolucion"></canvas>
                         </div>
-                        <canvas id="chartVentasEvolucion"></canvas>
                     </div>
                 </div>
             </div>
@@ -1325,6 +1329,16 @@
             });
             const hayEvo = mesesEvo.some(m => totalesMes[m].factura !== 0 || totalesMes[m].costo !== 0 || totalesMes[m].utilidad !== 0);
             setEmptyState('ventas-evolucion', hayEvo);
+
+            // Ancho dinámico: con más de 4 meses el área del gráfico se ensancha
+            // (240 px por mes) y el contenedor padre muestra scroll horizontal.
+            const EVO_PX_POR_MES = 240, EVO_MAX_SIN_SCROLL = 4;
+            const innerEvo = document.getElementById('inner-ventas-evolucion');
+            if (innerEvo) {
+                innerEvo.style.width = (hayEvo && mesesEvo.length > EVO_MAX_SIN_SCROLL)
+                    ? (mesesEvo.length * EVO_PX_POR_MES) + 'px'
+                    : '';
+            }
             if (hayEvo) {
                 const series = [
                     { label: 'Total Ventas', key: 'factura', color: '#3b82f6' },
@@ -1342,7 +1356,9 @@
                             borderColor: s.color,
                             borderWidth: 1,
                             borderRadius: 4,
-                            maxBarThickness: 48
+                            maxBarThickness: 48,
+                            barPercentage: 0.9,
+                            categoryPercentage: 0.8
                         }))
                     },
                     options: {
