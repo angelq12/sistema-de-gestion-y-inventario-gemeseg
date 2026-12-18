@@ -1,1 +1,32 @@
-
+[
+  {
+    "Número de Factura": "001-001-000012345",
+    "MES": 1,
+    "Cliente ": "CLIENTE EJEMPLO S.A.",
+    "TIPO DE SERVICIO": "MONITOREO",
+    "forma de pago": "TRANSFERENCIA",
+    "Monto": 120.5,
+    "Saldo": 0,
+    "ESTADO ": "PAGADO"
+  },
+  {
+    "Número de Factura": "001-001-000012346",
+    "MES": 1,
+    "Cliente ": "JUAN PÉREZ",
+    "TIPO DE SERVICIO": "INSTALACIÓN",
+    "forma de pago": "EFECTIVO",
+    "Monto": 350,
+    "Saldo": 150,
+    "ESTADO ": "PENDIENTE"
+  },
+  {
+    "Número de Factura": "001-001-000012390",
+    "MES": 2,
+    "Cliente ": "COMERCIAL LOJA",
+    "TIPO DE SERVICIO": "MANTENIMIENTO",
+    "forma de pago": "CRÉDITO",
+    "Monto": 89.9,
+    "Saldo": 89.9,
+    "ESTADO ": "PENDIENTE"
+  }
+]
