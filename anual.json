@@ -1,1 +1,26 @@
-
+[
+  {
+    "Año": 2024,
+    "Mes": 1,
+    "Ciudad": "LOJA",
+    "Categoría": "SEGURIDAD",
+    "Servicio": "MONITOREO",
+    "Total": 4200.5
+  },
+  {
+    "Año": 2024,
+    "Mes": 2,
+    "Ciudad": "LOJA",
+    "Categoría": "SEGURIDAD",
+    "Servicio": "MONITOREO",
+    "Total": 4350
+  },
+  {
+    "Año": 2025,
+    "Mes": 1,
+    "Ciudad": "CUENCA",
+    "Categoría": "INSTALACIONES",
+    "Servicio": "CCTV",
+    "Total": 1890.75
+  }
+]
