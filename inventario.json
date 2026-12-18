@@ -1,1 +1,93 @@
-
+[
+  [
+    "INVENTARIO LOJA",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  [
+    "N°",
+    "CÓDIGO",
+    "DESCRIPCION",
+    "MARCA",
+    "MODELO",
+    "ESTADO",
+    "CANTIDAD",
+    "COSTO unitario",
+    "VENTA",
+    "STOCK DESPUES DE VENTA",
+    "COSTO TOTAL"
+  ],
+  [
+    1,
+    "C-001",
+    "CÁMARA DOMO 2MP",
+    "HIKVISION",
+    "DS-2CE56",
+    "NUEVO",
+    10,
+    25.5,
+    4,
+    6,
+    255
+  ],
+  [
+    2,
+    "C-002",
+    "DVR 8 CANALES",
+    "DAHUA",
+    "XVR1B08",
+    "NUEVO",
+    5,
+    60,
+    1,
+    4,
+    300
+  ],
+  [
+    3,
+    "C-003",
+    "SENSOR DE MOVIMIENTO",
+    "PARADOX",
+    "DG75",
+    "USADO",
+    8,
+    12.25,
+    0,
+    8,
+    98
+  ]
+]
