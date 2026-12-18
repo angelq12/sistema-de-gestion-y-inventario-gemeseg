@@ -253,39 +253,18 @@
         </div>
 
         <div class="sb-foot border-t border-white/10 pt-4 px-2 text-sm text-gray-400 mt-6">
-            <p class="font-medium text-gray-300 whitespace-nowrap">Carga de Datos</p>
-            <p class="text-xs text-slate-400 whitespace-nowrap">Soporta: .xlsx, .xls</p>
+            <p class="font-medium text-gray-300 whitespace-nowrap">Datos actualizados por el administrador</p>
         </div>
     </aside>
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="flex-1 min-w-0 lg:overflow-y-auto p-3 sm:p-6 lg:p-8">
 
-        <!-- BOTÓN SUPERIOR DE CARGA DE ARCHIVOS -->
-        <div
-            class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center space-x-3">
-                <i data-lucide="file-up" class="w-6 h-6 text-blue-600"></i>
-                <div>
-                    <h3 class="font-bold text-slate-800">Cargar Archivo Excel</h3>
-                    <p class="text-xs text-slate-500">Sube tus archivos DAS2, Inventario o Ventas para actualizar
-                        métricas e indicadores de porcentaje.</p>
-                </div>
-            </div>
-            <label
-                class="cursor-pointer bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center space-x-2 transition">
-                <i data-lucide="upload" class="w-4 h-4"></i>
-                <span>Seleccionar Archivo</span>
-                <input type="file" id="excel-file-input" accept=".xlsx, .xls" class="hidden"
-                    onchange="handleFileUpload(event)">
-            </label>
-        </div>
-
         <!-- SECCIÓN 1: DASHBOARD (FACTURAS DAS2) -->
         <section id="tab-dashboard" class="hidden space-y-6">
             <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Panel de Control de
-                    Facturas & Análisis Porcentual</h1>
+                    Facturas & Análisis Porcentual<span class="ml-2 align-middle inline-flex items-center gap-1 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-full px-2.5 py-0.5 whitespace-nowrap" title="Los datos los actualiza el administrador"><i data-lucide="eye" class="w-3 h-3"></i>Modo solo lectura</span></h1>
 
                 <div
                     class="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 bg-white p-3 rounded-lg shadow-sm border border-gray-200 w-full lg:w-auto">
@@ -360,7 +339,7 @@
                         <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/90"
                             id="empty-chartServicios"><i data-lucide="bar-chart-2"
                                 class="w-10 h-10 text-gray-300 mb-2"></i>
-                            <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                            <p class="text-sm text-gray-400">Sin datos disponibles</p>
                         </div>
                     </div>
                 </div>
@@ -369,7 +348,7 @@
                     <div class="relative w-full h-64 sm:h-72"><canvas id="chartPagos"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/90"
                             id="empty-chartPagos"><i data-lucide="bar-chart-2" class="w-10 h-10 text-gray-300 mb-2"></i>
-                            <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                            <p class="text-sm text-gray-400">Sin datos disponibles</p>
                         </div>
                     </div>
                 </div>
@@ -379,7 +358,7 @@
                         <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/90"
                             id="empty-chartEstados"><i data-lucide="bar-chart-2"
                                 class="w-10 h-10 text-gray-300 mb-2"></i>
-                            <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                            <p class="text-sm text-gray-400">Sin datos disponibles</p>
                         </div>
                     </div>
                 </div>
@@ -428,7 +407,7 @@
                 <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/90"
                     id="empty-chartEvolucionVentas"><i data-lucide="bar-chart-2"
                         class="w-10 h-10 text-gray-300 mb-2"></i>
-                    <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                    <p class="text-sm text-gray-400">Sin datos disponibles</p>
                 </div>
             </div>
             </div>
@@ -458,7 +437,7 @@
                         </thead>
                         <tbody id="table-body-das2" class="divide-y divide-gray-100">
                             <tr>
-                                <td colspan="9" class="p-4 text-center text-gray-400">Carga el archivo DAS2.xlsx.</td>
+                                <td colspan="9" class="p-4 text-center text-gray-400">Sin datos disponibles.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -471,16 +450,9 @@
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold text-slate-800">Crecimiento y Evolución de Servicios por
                             Año</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Sube el Excel maestro anual (Año | Mes | Ciudad |
+                        <p class="text-xs text-slate-500 mt-0.5">Datos del Excel maestro anual (Año | Mes | Ciudad |
                             Categoría | Servicio | Total)</p>
                     </div>
-                    <label for="anual-file-input"
-                        class="cursor-pointer self-start bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center space-x-2 transition shadow-sm">
-                        <i data-lucide="upload" class="w-4 h-4"></i>
-                        <span>Cargar Excel Anual</span>
-                    </label>
-                    <input type="file" id="anual-file-input" accept=".xlsx, .xls" class="hidden"
-                        onchange="handleAnualFileUpload(event)">
                 </div>
 
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -547,14 +519,13 @@
                     <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/90"
                         id="empty-chartAnualServicios">
                         <i data-lucide="bar-chart-2" class="w-10 h-10 text-gray-300 mb-2"></i>
-                        <p class="text-sm text-gray-400">Sube el Excel anual para ver la evolución</p>
+                        <p class="text-sm text-gray-400">Sin datos disponibles</p>
                     </div>
                 </div>
 
                 <div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
                     <h3 class="text-sm font-bold text-blue-800 mb-1">Resumen Ejecutivo</h3>
-                    <p class="text-sm text-slate-700 leading-relaxed" id="anual-resumen-ejecutivo">Carga el archivo
-                        maestro anual para generar el resumen automático.</p>
+                    <p class="text-sm text-slate-700 leading-relaxed" id="anual-resumen-ejecutivo">Sin datos disponibles.</p>
                 </div>
 
                 <div class="border border-gray-200 rounded-xl overflow-hidden">
@@ -571,8 +542,7 @@
                             </thead>
                             <tbody id="anual-table-body" class="divide-y divide-gray-100">
                                 <tr>
-                                    <td colspan="5" class="p-4 text-center text-gray-400">Carga el archivo maestro
-                                        anual.</td>
+                                    <td colspan="5" class="p-4 text-center text-gray-400">Sin datos disponibles.</td>
                                 </tr>
                             </tbody>
                             <tfoot id="anual-table-foot" class="bg-gray-100 font-bold text-slate-800"></tfoot>
@@ -586,7 +556,7 @@
         <section id="tab-inventario" class="hidden space-y-6">
             <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Módulo de Inventario &
-                    Control de Rotación</h1>
+                    Control de Rotación<span class="ml-2 align-middle inline-flex items-center gap-1 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-full px-2.5 py-0.5 whitespace-nowrap" title="Los datos los actualiza el administrador"><i data-lucide="eye" class="w-3 h-3"></i>Modo solo lectura</span></h1>
 
                 <!-- FILTROS DE INVENTARIO -->
                 <div
@@ -660,7 +630,7 @@
                         <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/90"
                             id="empty-chartInvRotacion"><i data-lucide="bar-chart-2"
                                 class="w-10 h-10 text-gray-300 mb-2"></i>
-                            <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                            <p class="text-sm text-gray-400">Sin datos disponibles</p>
                         </div>
                     </div>
                 </div>
@@ -670,7 +640,7 @@
                         <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/90"
                             id="empty-chartInvValor"><i data-lucide="bar-chart-2"
                                 class="w-10 h-10 text-gray-300 mb-2"></i>
-                            <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                            <p class="text-sm text-gray-400">Sin datos disponibles</p>
                         </div>
                     </div>
                 </div>
@@ -685,7 +655,7 @@
                     <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/90"
                         id="empty-chartTopVendidos"><i data-lucide="bar-chart-2"
                             class="w-10 h-10 text-gray-300 mb-2"></i>
-                        <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                        <p class="text-sm text-gray-400">Sin datos disponibles</p>
                     </div>
                 </div>
                 <p class="text-xs text-gray-400 mt-4">Fuente: Sistema de Inventario Interno</p>
@@ -718,8 +688,7 @@
                         </thead>
                         <tbody id="table-body-inventario" class="divide-y divide-gray-100">
                             <tr>
-                                <td colspan="10" class="p-4 text-center text-gray-400">Carga el archivo INVENTARIO Loja
-                                    para ver los datos.</td>
+                                <td colspan="10" class="p-4 text-center text-gray-400">Sin datos disponibles.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -731,7 +700,7 @@
         <section id="tab-ventas" class="hidden space-y-6">
             <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Módulo de Adasmeg Ventas
-                </h1>
+                <span class="ml-2 align-middle inline-flex items-center gap-1 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-full px-2.5 py-0.5 whitespace-nowrap" title="Los datos los actualiza el administrador"><i data-lucide="eye" class="w-3 h-3"></i>Modo solo lectura</span></h1>
                 <div
                     class="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 bg-white p-3 rounded-lg shadow-sm border border-gray-200 w-full xl:w-auto">
                     <div>
@@ -817,8 +786,7 @@
 
             <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl text-sm text-slate-700"
                 id="resumen-ejecutivo-ventas">
-                <span class="font-bold text-slate-800">Resumen Ejecutivo:</span> Sube el archivo de ventas para ver el
-                resumen.
+                <span class="font-bold text-slate-800">Resumen Ejecutivo:</span> Sin datos disponibles.
             </div>
 
             <!-- GRÁFICOS -->
@@ -829,7 +797,7 @@
                         <div id="empty-ventas-cliente"
                             class="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-10"><i
                                 data-lucide="bar-chart-2" class="w-10 h-10 text-gray-300 mb-2"></i>
-                            <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                            <p class="text-sm text-gray-400">Sin datos disponibles</p>
                         </div>
                         <canvas id="chartVentasCliente"></canvas>
                     </div>
@@ -840,7 +808,7 @@
                         <div id="empty-ventas-costos"
                             class="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-10"><i
                                 data-lucide="bar-chart-2" class="w-10 h-10 text-gray-300 mb-2"></i>
-                            <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                            <p class="text-sm text-gray-400">Sin datos disponibles</p>
                         </div>
                         <canvas id="chartVentasCostos"></canvas>
                     </div>
@@ -851,7 +819,7 @@
                         <div id="empty-ventas-tecnico"
                             class="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-10"><i
                                 data-lucide="bar-chart-2" class="w-10 h-10 text-gray-300 mb-2"></i>
-                            <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                            <p class="text-sm text-gray-400">Sin datos disponibles</p>
                         </div>
                         <canvas id="chartVentasTecnico"></canvas>
                     </div>
@@ -865,7 +833,7 @@
                             <div id="empty-ventas-evolucion"
                                 class="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-10"><i
                                     data-lucide="bar-chart-2" class="w-10 h-10 text-gray-300 mb-2"></i>
-                                <p class="text-sm text-gray-400">Sube un archivo para ver los datos</p>
+                                <p class="text-sm text-gray-400">Sin datos disponibles</p>
                             </div>
                             <canvas id="chartVentasEvolucion"></canvas>
                         </div>
@@ -886,7 +854,7 @@
                     <table class="w-full text-left text-sm">
                         <thead class="bg-gray-100 text-gray-700 border-b border-gray-200 sticky top-0 z-10">
                             <tr id="ventas-table-head">
-                                <th class="p-3">Carga el archivo de ventas.</th>
+                                <th class="p-3">Sin datos disponibles.</th>
                             </tr>
                         </thead>
                         <tbody id="table-body-ventas" class="divide-y divide-gray-100"></tbody>
@@ -960,75 +928,33 @@
         }
 
         // ==========================================
-        // CARGA PRINCIPAL DEL ARCHIVO
+        // CARGA DE DATOS DESDE JSON (modo solo lectura)
+        // Reutiliza la lógica de procesamiento/renderizado existente.
         // ==========================================
-        function handleFileUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+        function _rowsOk(rows, nombre) {
+            if (!Array.isArray(rows) || rows.length === 0) {
+                console.warn('[datos] ' + nombre + ': el JSON está vacío o no es un array.');
+                return false;
+            }
+            return true;
+        }
 
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
-                const sheetName = workbook.SheetNames[0];
-                const sheet = workbook.Sheets[sheetName];
-                const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        // DAS2: array de objetos (equivale a sheet_to_json(sheet, { defval: "", raw: true }))
+        function loadDas2Data(rows) {
+            if (!_rowsOk(rows, 'das2.json')) return;
+            processDAS2(rows);
+        }
 
-                if (rawRows.length === 0) return;
+        // Inventario: array de arrays (equivale a sheet_to_json(sheet, { header: 1, defval: "" }))
+        function loadInventarioData(rows) {
+            if (!_rowsOk(rows, 'inventario.json')) return;
+            processInventarioFile(rows);
+        }
 
-                // 1. Detectar Ventas
-                let ventasHeaderIndex = -1;
-                for (let i = 0; i < Math.min(20, rawRows.length); i++) {
-                    const rowStr = rawRows[i].join(' ').toUpperCase();
-                    if (rowStr.includes('CLIENTE') && (rowStr.includes('FACTURA S/I') || rowStr.includes('FACTURASI'))) {
-                        ventasHeaderIndex = i;
-                        break;
-                    }
-                }
-
-                if (ventasHeaderIndex !== -1) {
-                    processVentasFromRows(rawRows);
-                    switchTab('ventas');
-                    return;
-                }
-
-                // 2. Detectar DAS2
-                let isDas2 = false;
-                for (let i = 0; i < Math.min(20, rawRows.length); i++) {
-                    const rowStr = rawRows[i].join(' ').toUpperCase();
-                    if (rowStr.includes('FORMA DE PAGO') || rowStr.includes('TIPO DE SERVICIO') || rowStr.includes('NÚMERO DE FACTURA')) {
-                        isDas2 = true;
-                        break;
-                    }
-                }
-                if (isDas2) {
-                    const jsonData = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: true });
-                    processDAS2(jsonData);
-                    switchTab('dashboard');
-                    return;
-                }
-
-                // 3. Detectar Inventario
-                let isInventario = false;
-                for (let i = 0; i < Math.min(20, rawRows.length); i++) {
-                    const rowStr = rawRows[i].join(' ').toUpperCase();
-                    if (rowStr.includes('DESCRIPCION') && rowStr.includes('MARCA') && (rowStr.includes('COSTO') || rowStr.includes('CANTIDAD'))) {
-                        isInventario = true;
-                        break;
-                    }
-                }
-                if (isInventario) {
-                    processInventarioFile(rawRows);
-                    switchTab('inventario');
-                    return;
-                }
-
-                // 4. Fallback
-                const jsonData = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-                processGenericTable(jsonData, 'table-body-ventas', 'ventas-table-head');
-                switchTab('ventas');
-            };
-            reader.readAsArrayBuffer(file);
+        // Ventas: array de arrays (equivale a sheet_to_json(sheet, { header: 1, defval: "" }))
+        function loadVentasData(rows) {
+            if (!_rowsOk(rows, 'ventas.json')) return;
+            processVentasFromRows(rows);
         }
 
         // ==========================================
@@ -1399,7 +1325,7 @@
 
         function exportVentasDashboardPDF() {
             const data = getVentasFiltered(false);
-            if (!data.length) { alert('No hay datos de ventas para exportar. Carga el archivo o ajusta los filtros.'); return; }
+            if (!data.length) { alert('No hay datos de ventas para exportar. Ajusta los filtros.'); return; }
             if (!window.jspdf || !window.jspdf.jsPDF) { alert('No se pudo cargar jsPDF.'); return; }
 
             const pm = typeof formatPdfMoney === 'function' ? formatPdfMoney : vMoney;
@@ -2000,62 +1926,49 @@
             return multiYear ? `${ANUAL_MESES_CORTO[p.mes - 1]} ${p.anio}` : (mesesNombres[p.mes] || String(p.mes));
         }
 
-        function handleAnualFileUpload(event) {
-            const input = event.target;
-            const file = input.files && input.files[0];
-            if (!file) return;
+        // Anual: array de objetos (equivale a sheet_to_json(hoja "Datos", { defval: '' }))
+        function loadAnualData(rows) {
+            try {
+                if (!Array.isArray(rows) || !rows.length) { console.warn('[datos] anual.json: sin filas de datos.'); return; }
 
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                try {
-                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                    const sheetName = wb.SheetNames.find(n => aNorm(n) === 'datos') || wb.SheetNames[0];
-                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
-                    if (!rows.length) { alert('El archivo anual no contiene filas de datos.'); return; }
-
-                    // Detección flexible de columnas (mayúsculas/acentos/espacios)
-                    const keys = Object.keys(rows[0]);
-                    const find = aliases => keys.find(k => aliases.includes(aNorm(k)));
-                    const col = {
-                        anio: find(['ano', 'anio', 'year', 'ejercicio']),
-                        mes: find(['mes', 'month']),
-                        ciudad: find(['ciudad', 'city', 'sucursal']),
-                        categoria: find(['categoria', 'category']),
-                        servicio: find(['servicio', 'service', 'tipodeservicio']),
-                        total: find(['total', 'monto', 'valor', 'importe'])
-                    };
-                    const nombresCol = { anio: 'Año', mes: 'Mes', servicio: 'Servicio', total: 'Total' };
-                    const faltan = Object.keys(nombresCol).filter(k => !col[k]).map(k => nombresCol[k]);
-                    if (faltan.length) {
-                        alert('El archivo anual no es válido. Faltan las columnas: ' + faltan.join(', ') +
-                            '.\nColumnas esperadas: Año, Mes, Ciudad, Categoría, Servicio, Total.');
-                        return;
-                    }
-
-                    rawAnualData = rows.map(r => ({
-                        anio: parseInt(r[col.anio], 10) || 0,
-                        mes: anualParseMes(r[col.mes]),
-                        ciudad: col.ciudad ? (String(r[col.ciudad]).trim() || 'SIN CIUDAD') : 'SIN CIUDAD',
-                        categoria: col.categoria ? (String(r[col.categoria]).trim() || 'SIN CATEGORÍA') : 'SIN CATEGORÍA',
-                        servicio: String(r[col.servicio]).trim().toUpperCase(),
-                        total: parseNumber(r[col.total])
-                    })).filter(d => d.anio > 0 && d.mes > 0 && d.servicio);
-
-                    if (!rawAnualData.length) {
-                        alert('No se encontraron filas válidas (Año, Mes y Servicio son obligatorios).');
-                        return;
-                    }
-
-                    populateAnualFilters();
-                    applyAnualFilters();
-                } catch (err) {
-                    console.error('Excel anual:', err);
-                    alert('No se pudo leer el archivo anual: ' + err.message);
-                } finally {
-                    input.value = '';
+                // Detección flexible de columnas (mayúsculas/acentos/espacios)
+                const keys = Object.keys(rows[0]);
+                const find = aliases => keys.find(k => aliases.includes(aNorm(k)));
+                const col = {
+                    anio: find(['ano', 'anio', 'year', 'ejercicio']),
+                    mes: find(['mes', 'month']),
+                    ciudad: find(['ciudad', 'city', 'sucursal']),
+                    categoria: find(['categoria', 'category']),
+                    servicio: find(['servicio', 'service', 'tipodeservicio']),
+                    total: find(['total', 'monto', 'valor', 'importe'])
+                };
+                const nombresCol = { anio: 'Año', mes: 'Mes', servicio: 'Servicio', total: 'Total' };
+                const faltan = Object.keys(nombresCol).filter(k => !col[k]).map(k => nombresCol[k]);
+                if (faltan.length) {
+                    console.warn('[datos] anual.json no es válido. Faltan las columnas: ' + faltan.join(', ') +
+                        '. Esperadas: Año, Mes, Ciudad, Categoría, Servicio, Total.');
+                    return;
                 }
-            };
-            reader.readAsArrayBuffer(file);
+
+                rawAnualData = rows.map(r => ({
+                    anio: parseInt(r[col.anio], 10) || 0,
+                    mes: anualParseMes(r[col.mes]),
+                    ciudad: col.ciudad ? (String(r[col.ciudad]).trim() || 'SIN CIUDAD') : 'SIN CIUDAD',
+                    categoria: col.categoria ? (String(r[col.categoria]).trim() || 'SIN CATEGORÍA') : 'SIN CATEGORÍA',
+                    servicio: String(r[col.servicio]).trim().toUpperCase(),
+                    total: parseNumber(r[col.total])
+                })).filter(d => d.anio > 0 && d.mes > 0 && d.servicio);
+
+                if (!rawAnualData.length) {
+                    console.warn('[datos] anual.json: no hay filas válidas (Año, Mes y Servicio son obligatorios).');
+                    return;
+                }
+
+                populateAnualFilters();
+                applyAnualFilters();
+            } catch (err) {
+                console.error('Datos anuales:', err);
+            }
         }
 
         function populateAnualFilters() {
@@ -2265,7 +2178,7 @@
         function exportDashboardPDF() {
             const hayDas2 = Array.isArray(rawDas2Data) && rawDas2Data.length > 0;
             const hayAnual = Array.isArray(rawAnualData) && rawAnualData.length > 0 && chartAnualServicios;
-            if (!hayDas2 && !hayAnual) { alert('No hay datos para exportar. Carga el archivo DAS2 o el Excel anual.'); return; }
+            if (!hayDas2 && !hayAnual) { alert('No hay datos para exportar.'); return; }
             if (!window.jspdf || !window.jspdf.jsPDF) { alert('No se pudo cargar jsPDF.'); return; }
 
             const { jsPDF } = window.jspdf;
@@ -2409,6 +2322,36 @@
             }
             doc.save('Informe_Ejecutivo_ADASMEG.pdf');
         }
+
+        // ==========================================================
+        // CARGA AUTOMÁTICA DE DATOS ESTÁTICOS (JSON) AL INICIAR
+        // Rutas relativas: funcionan en GitHub Pages bajo cualquier subpath.
+        // ==========================================================
+        async function fetchJSON(path) {
+            try {
+                const res = await fetch(path, { cache: 'no-cache' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return await res.json();
+            } catch (err) {
+                console.warn('[datos] No se pudo cargar "' + path + '":', err.message || err);
+                return null;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            switchTab('dashboard');
+            const [das2, inventario, ventas, anual] = await Promise.all([
+                fetchJSON('data/das2.json'),
+                fetchJSON('data/inventario.json'),
+                fetchJSON('data/ventas.json'),
+                fetchJSON('data/anual.json')
+            ]);
+            if (das2) loadDas2Data(das2);
+            if (inventario) loadInventarioData(inventario);
+            if (ventas) loadVentasData(ventas);
+            if (anual) loadAnualData(anual);
+            lucide.createIcons();
+        });
     </script>
 
     <!-- Evolución de ventas: recaudación mensual (selector Total / Servicio / Pago + imágenes para el PDF) -->
