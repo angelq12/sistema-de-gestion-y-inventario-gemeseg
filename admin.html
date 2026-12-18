@@ -1,1 +1,171 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>ADASMEG Loja - Administración local (generador de JSON)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+<main class="max-w-3xl mx-auto p-4 sm:p-8 space-y-6">
+
+    <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-4">
+        <p class="font-extrabold text-amber-900">⚠ HERRAMIENTA LOCAL DE ADMINISTRADOR — NO PARA PRODUCCIÓN</p>
+        <p class="text-sm text-amber-800 mt-1">
+            Ábrela solo en tu computador (doble clic o <code>file://</code>). <b>No la subas al repositorio</b>
+            ni la enlaces desde <code>index.html</code>. Procesa los Excel en tu navegador y descarga los JSON
+            que deben ir en la carpeta <code>data/</code>.
+        </p>
+    </div>
+
+    <header>
+        <h1 class="text-2xl font-extrabold">ADASMEG Loja · Generador de JSON</h1>
+        <p class="text-sm text-slate-500">Sube cada Excel, revisa el resumen y descarga el JSON correspondiente.</p>
+    </header>
+
+    <section id="cards" class="space-y-4"></section>
+
+    <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-sm text-slate-600">Se descargarán solo los archivos que ya hayas procesado.</p>
+        <button id="btn-all" type="button"
+            class="bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm px-4 py-2 rounded-lg"
+            disabled>Descargar todos los JSON</button>
+    </div>
+
+<script>
+/* ============================================================
+   Cada módulo replica EXACTAMENTE la lectura que hacía index.html
+   antes del cambio, para que los JSON tengan la misma estructura:
+   - das2        -> sheet_to_json(hoja1, { defval: "", raw: true })   (array de objetos)
+   - inventario  -> sheet_to_json(hoja1, { header: 1, defval: "" })   (array de arrays)
+   - ventas      -> sheet_to_json(hoja1, { header: 1, defval: "" })   (array de arrays)
+   - anual       -> sheet_to_json(hoja "Datos" o la 1ª, { defval: "" }) (array de objetos)
+   ============================================================ */
+const aNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const headerHas = (rows, test) => rows.slice(0, 20).some(r => test(String((r || []).join(' ')).toUpperCase()));
+
+const MODULES = [
+    {
+        id: 'das2', file: 'das2.json', title: 'Facturas DAS2', hint: 'Excel DAS2 (.xlsx / .xls)',
+        read(wb) {
+            const sh = wb.Sheets[wb.SheetNames[0]];
+            const raw = XLSX.utils.sheet_to_json(sh, { header: 1, defval: '' });
+            const ok = headerHas(raw, t => t.includes('FORMA DE PAGO') || t.includes('TIPO DE SERVICIO') || t.includes('NÚMERO DE FACTURA'));
+            return { data: XLSX.utils.sheet_to_json(sh, { defval: '', raw: true }), warn: ok ? '' : 'No se detectaron las columnas típicas de DAS2 (Forma de pago / Tipo de servicio / Número de Factura).' };
+        }
+    },
+    {
+        id: 'inventario', file: 'inventario.json', title: 'Inventario', hint: 'Excel INVENTARIO Loja (.xlsx / .xls)',
+        read(wb) {
+            const sh = wb.Sheets[wb.SheetNames[0]];
+            const raw = XLSX.utils.sheet_to_json(sh, { header: 1, defval: '' });
+            const ok = headerHas(raw, t => t.includes('DESCRIPCION') && t.includes('MARCA') && (t.includes('COSTO') || t.includes('CANTIDAD')));
+            return { data: raw, warn: ok ? '' : 'No se detectaron las columnas típicas de Inventario (Descripcion / Marca / Costo o Cantidad).' };
+        }
+    },
+    {
+        id: 'ventas', file: 'ventas.json', title: 'Ventas', hint: 'Excel de Ventas (.xlsx / .xls)',
+        read(wb) {
+            const sh = wb.Sheets[wb.SheetNames[0]];
+            const raw = XLSX.utils.sheet_to_json(sh, { header: 1, defval: '' });
+            const ok = headerHas(raw, t => t.includes('CLIENTE') && (t.includes('FACTURA S/I') || t.includes('FACTURASI')));
+            return { data: raw, warn: ok ? '' : 'No se detectaron las columnas típicas de Ventas (Cliente / Factura S/I).' };
+        }
+    },
+    {
+        id: 'anual', file: 'anual.json', title: 'Crecimiento anual de servicios', hint: 'Excel maestro anual: Año | Mes | Ciudad | Categoría | Servicio | Total',
+        read(wb) {
+            const name = wb.SheetNames.find(n => aNorm(n) === 'datos') || wb.SheetNames[0];
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: '' });
+            let warn = '';
+            if (rows.length) {
+                const keys = Object.keys(rows[0]).map(aNorm);
+                const need = { 'Año': ['ano', 'anio', 'year', 'ejercicio'], 'Mes': ['mes', 'month'], 'Servicio': ['servicio', 'service', 'tipodeservicio'], 'Total': ['total', 'monto', 'valor', 'importe'] };
+                const falta = Object.keys(need).filter(k => !need[k].some(a => keys.includes(a)));
+                if (falta.length) warn = 'Faltan columnas obligatorias: ' + falta.join(', ') + '.';
+            }
+            return { data: rows, warn };
+        }
+    }
+];
+
+const state = {};   // id -> { json, count }
+const cards = document.getElementById('cards');
+
+MODULES.forEach(m => {
+    const el = document.createElement('div');
+    el.className = 'bg-white rounded-xl border border-slate-200 p-4 space-y-3';
+    el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+            <div>
+                <h2 class="font-bold">${m.title} <span class="text-xs font-mono text-slate-500">→ data/${m.file}</span></h2>
+                <p class="text-xs text-slate-500">${m.hint}</p>
+            </div>
+            <button type="button" id="dl-${m.id}" disabled
+                class="shrink-0 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium px-3 py-1.5 rounded-lg">Descargar ${m.file}</button>
+        </div>
+        <input type="file" id="in-${m.id}" accept=".xlsx,.xls"
+            class="block w-full text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700">
+        <p id="st-${m.id}" class="text-sm text-slate-500">Sin archivo.</p>`;
+    cards.appendChild(el);
+
+    document.getElementById('in-' + m.id).addEventListener('change', ev => handleFile(m, ev.target));
+    document.getElementById('dl-' + m.id).addEventListener('click', () => download(m));
+});
+
+function setStatus(id, msg, cls) {
+    const el = document.getElementById('st-' + id);
+    el.textContent = msg;
+    el.className = 'text-sm ' + (cls || 'text-slate-500');
+}
+
+function handleFile(m, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    setStatus(m.id, 'Procesando ' + file.name + '…');
+    const reader = new FileReader();
+    reader.onload = e => {
+        try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            const { data, warn } = m.read(wb);
+            if (!data.length) { setStatus(m.id, 'El archivo no contiene filas.', 'text-red-600'); state[m.id] = null; refresh(); return; }
+            state[m.id] = { json: JSON.stringify(data), count: data.length };
+            setStatus(m.id, '✔ ' + data.length.toLocaleString('es') + ' filas listas' + (warn ? ' · ⚠ ' + warn : '.'), warn ? 'text-amber-700' : 'text-green-700');
+        } catch (err) {
+            console.error(err);
+            state[m.id] = null;
+            setStatus(m.id, 'Error al leer el archivo: ' + err.message, 'text-red-600');
+        }
+        refresh();
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function refresh() {
+    MODULES.forEach(m => { document.getElementById('dl-' + m.id).disabled = !state[m.id]; });
+    document.getElementById('btn-all').disabled = !MODULES.some(m => state[m.id]);
+}
+
+function download(m) {
+    const st = state[m.id];
+    if (!st) return;
+    const blob = new Blob([st.json], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = m.file;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+document.getElementById('btn-all').addEventListener('click', () => {
+    MODULES.filter(m => state[m.id]).forEach((m, i) => setTimeout(() => download(m), i * 400));
+});
+</script>
+</main>
+</body>
+</html>
